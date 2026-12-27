@@ -1,0 +1,19 @@
+{
+  "name": "Trumpet Play Along Pro",
+  "short_name": "Trumpet Pro",
+  "description": "Treino de trompete em Sib com partituras MusicXML offline",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e0c09",
+  "theme_color": "#0e0c09",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
