@@ -1,0 +1,2863 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Trumpet Play Along Pro</title>
+
+  <!-- Configurações PWA para instalação no Android / GitHub Pages -->
+  <meta name="theme-color" content="#0f0d0a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Trumpet Pro" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+
+  <style>
+    :root {
+      --bg-dark: #12100d;
+      --bg-panel: #171410;
+      --bg-bar: #15120e;
+      --card-dark: #1c1914;
+      --card-light: #26211a;
+      --border-card: #322b20;
+      --gold: #f0cf85;
+      --gold-mid: #d4af6a;
+      --gold-dim: #7a6030;
+      --cream: #f5efe4;
+      --cream-muted: rgba(245, 239, 228, 0.65);
+      --border-soft: rgba(255, 255, 255, 0.1);
+      --border-gold: rgba(212, 175, 106, 0.55);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg-dark);
+      color: var(--cream);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    input, select, textarea, button {
+      font-family: inherit;
+    }
+
+    input, select, textarea {
+      user-select: text;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: inherit;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Visually hidden file inputs (never use display:none on Android Chrome) */
+    .sr-file-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+      opacity: 0;
+    }
+
+    /* ================= BANNER GLOBAL DE ERRO ================= */
+    #globalErrorBanner {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 300;
+      background: rgba(153, 27, 27, 0.97);
+      border-bottom: 1px solid #f87171;
+      color: #fff;
+      padding: 12px 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65);
+    }
+
+    .error-banner-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .error-banner-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.35);
+      color: #fff;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* ================= TOAST ================= */
+    #toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 250;
+      max-width: 92vw;
+      padding: 11px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border-gold);
+      background: rgba(28, 25, 20, 0.96);
+      color: var(--cream);
+      font-size: 13px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ================= TELA INICIAL ================= */
+    #homeScreen {
+      min-height: 100dvh;
+      max-width: 480px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .home-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .home-header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .btn-install-app {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: rgba(240, 207, 133, 0.16);
+      border: 1px solid var(--border-gold);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-install-app.visible {
+      display: inline-flex;
+    }
+
+    .app-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--bg-dark);
+      box-shadow: 0 6px 18px rgba(212, 175, 106, 0.25);
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .app-title span {
+      color: var(--gold);
+    }
+
+    .app-subtitle {
+      margin: 3px 0 0;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gold-mid);
+      text-transform: uppercase;
+    }
+
+    /* Cartão Dourado de Importação XML */
+    .import-label {
+      display: block;
+      position: relative;
+      cursor: pointer;
+      margin-bottom: 24px;
+    }
+
+    .import-card {
+      border-radius: 18px;
+      padding: 16px;
+      background: linear-gradient(135deg, #352916 0%, #231c12 55%, #19150f 100%);
+      border: 1px solid rgba(240, 207, 133, 0.65);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: transform 0.1s ease;
+    }
+
+    .import-card:active {
+      transform: scale(0.985);
+    }
+
+    .import-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--bg-dark);
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .import-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(240, 207, 133, 0.18);
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    .import-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--cream);
+      line-height: 1.25;
+    }
+
+    .import-desc {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--cream-muted);
+      line-height: 1.35;
+    }
+
+    /* Lista de Músicas */
+    .library-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold-mid);
+    }
+
+    .section-count {
+      font-size: 12px;
+      color: rgba(245, 239, 228, 0.55);
+    }
+
+    #songList {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .song-card {
+      background: var(--card-dark);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .song-card:active {
+      background: var(--card-light);
+      border-color: var(--border-gold);
+    }
+
+    .song-card-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .song-play-dot {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(212, 175, 106, 0.14);
+      border: 1px solid rgba(212, 175, 106, 0.45);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .song-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .song-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--cream);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-meta {
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--cream-muted);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-bb {
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(212, 175, 106, 0.16);
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    .tag-xml {
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    /* Botão da lixeira reduzido pela metade (22px x 22px) */
+    .btn-delete-song {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      padding: 0;
+      background: var(--danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .empty-state-card {
+      background: rgba(28, 25, 20, 0.65);
+      border: 1px dashed rgba(212, 175, 106, 0.35);
+      border-radius: 16px;
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--cream-muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* Barra discreta de Backup no rodapé */
+    .backup-footer {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-backup {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: var(--card-dark);
+      border: 1px solid var(--border-card);
+      color: var(--cream-muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-backup:active {
+      border-color: var(--border-gold);
+      color: var(--gold);
+    }
+
+    /* ================= TELA DO PLAYER ================= */
+    #playerScreen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-dark);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 50;
+    }
+
+    .player-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px 8px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-card);
+      flex-shrink: 0;
+    }
+
+    .player-top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--card-light);
+      border: 1px solid var(--border-card);
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .player-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    #playerTitle {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-subrow {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    #measureIndicator {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    #playerKeyBadge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(212, 175, 106, 0.16);
+      color: var(--gold);
+    }
+
+    .player-top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    #btnEditMeasure {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 11px;
+      background: var(--card-light);
+      border: 1px solid var(--border-gold);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    #btnPlayPause {
+      width: 42px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(180deg, var(--gold), var(--gold-mid));
+      color: var(--bg-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(212, 175, 106, 0.35);
+    }
+
+    /* Barra de Controles */
+    .player-controls {
+      padding: 8px 12px;
+      background: var(--bg-bar);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-pill-toggle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: var(--card-light);
+      color: rgba(245, 239, 228, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-pill-toggle.active {
+      background: rgba(240, 207, 133, 0.2);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    #btnPlayerTranspose {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: var(--card-light);
+      color: rgba(245, 239, 228, 0.7);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    #btnPlayerTranspose.active {
+      background: rgba(240, 207, 133, 0.22);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .btn-bpm {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--card-light);
+      border: 1px solid rgba(212, 175, 106, 0.45);
+      color: var(--gold);
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bpm-readout {
+      min-width: 46px;
+      text-align: center;
+    }
+
+    #bpmValue {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .bpm-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--gold-mid);
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+    }
+
+    /* Slider de Compasso */
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scrubber-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold-mid);
+      flex-shrink: 0;
+    }
+
+    input[type="range"].measure-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(212, 175, 106, 0.25);
+      outline: none;
+    }
+
+    input[type="range"].measure-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, var(--gold), var(--gold-mid));
+      border: 2px solid var(--bg-dark);
+      box-shadow: 0 0 8px rgba(240, 207, 133, 0.75);
+      cursor: pointer;
+    }
+
+    #scrubberValue {
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 22px;
+      text-align: right;
+    }
+
+    #btnJumpFirstNote {
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(240, 207, 133, 0.2);
+      border: 1px solid var(--border-gold);
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Canvas Pauta e Queda */
+    .staff-container {
+      position: relative;
+      height: 124px;
+      width: 100%;
+      background: #100e0b;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+    }
+
+    .fall-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: linear-gradient(180deg, #100e0b 0%, #16130e 55%, #1e1912 100%);
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #currentNoteBadge {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(28, 25, 20, 0.94);
+      border: 1px solid rgba(240, 207, 133, 0.7);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    #currentNoteBadge.open-note {
+      background: rgba(240, 207, 133, 0.22);
+      border-color: #fae496;
+      color: #fff3c4;
+      box-shadow: 0 0 18px rgba(240, 207, 133, 0.45);
+    }
+
+    /* Contagem regressiva */
+    #countdownOverlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .countdown-ring {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      border: 2px solid rgba(240, 207, 133, 0.78);
+      background: rgba(18, 16, 13, 0.84);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
+      animation: pulseRing 0.55s ease-in-out infinite;
+    }
+
+    #countdownNumber {
+      font-size: 48px;
+      font-weight: 800;
+      color: var(--cream);
+    }
+
+    #countdownDots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(28, 25, 20, 0.88);
+      border: 1px solid rgba(212, 175, 106, 0.35);
+    }
+
+    .cdot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(240, 207, 133, 0.25);
+    }
+
+    .cdot.on {
+      background: var(--gold);
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(0.94); opacity: 0.92; }
+      50% { transform: scale(1.04); opacity: 1; }
+    }
+
+    /* ================= 3 PISTOS DOURADOS 3D ================= */
+    .valves-dock {
+      flex-shrink: 0;
+      background: linear-gradient(0deg, #0a0806 0%, #15120d 55%, #1e1912 100%);
+      border-top: 1px solid rgba(212, 175, 106, 0.28);
+      padding: 12px 16px 16px;
+    }
+
+    .valves-grid {
+      max-width: 420px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      align-items: end;
+    }
+
+    .valve-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      cursor: pointer;
+    }
+
+    .valve-cap {
+      width: 78px;
+      height: 46px;
+      border-radius: 50% / 38%;
+      position: relative;
+      background: linear-gradient(180deg, #b89446 0%, #f0cf85 35%, #9c7a32 70%, #634b1a 100%);
+      box-shadow: 0 8px 0 #594216, 0 12px 18px rgba(0, 0, 0, 0.8), inset 0 2px 3px rgba(255, 245, 200, 0.5);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.06s ease;
+    }
+
+    .valve-cap::before {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 7px;
+      right: 7px;
+      height: 23px;
+      border-radius: 50% / 45%;
+      background: radial-gradient(ellipse at 35% 30%, #63676e 0%, #3a3d42 55%, #1e2024 100%);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.25), 0 1px 2px rgba(0, 0, 0, 0.8);
+    }
+
+    .valve-cap::after {
+      content: '';
+      position: absolute;
+      bottom: 3px;
+      left: 4px;
+      right: 4px;
+      height: 10px;
+      border-radius: 0 0 50% 50% / 0 0 100% 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(80, 58, 16, 0.65) 0px,
+        rgba(80, 58, 16, 0.65) 2px,
+        rgba(245, 215, 130, 0.55) 2px,
+        rgba(245, 215, 130, 0.55) 4px
+      );
+      opacity: 0.85;
+    }
+
+    .valve-num {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: rgba(245, 239, 228, 0.7);
+    }
+
+    .valve-wrapper.active .valve-cap {
+      transform: translateY(7px) scale(0.97);
+      box-shadow: 0 1px 0 #594216, 0 0 22px rgba(240, 207, 133, 0.85), 0 0 36px rgba(212, 175, 106, 0.35), inset 0 2px 6px rgba(255, 240, 180, 0.9);
+      filter: brightness(1.18);
+    }
+
+    .valve-wrapper.active .valve-cap::before {
+      background: radial-gradient(ellipse at 40% 35%, #f6de8a 0%, #d4af6a 60%, #8a6b1e 100%);
+    }
+
+    .valve-wrapper.active .valve-num {
+      color: #fae496;
+      text-shadow: 0 0 10px rgba(240, 207, 133, 0.9);
+    }
+
+    @media (min-width: 400px) {
+      .valve-cap { width: 88px; height: 50px; }
+      .valve-cap::before { height: 25px; }
+    }
+
+    /* ================= MODAIS ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(0, 0, 0, 0.84);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-card {
+      background: var(--card-dark);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 90dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.82);
+    }
+
+    .modal-card.dialog-card {
+      border-color: rgba(248, 113, 113, 0.6);
+      padding: 18px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-card);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .modal-sub {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--cream-muted);
+    }
+
+    .btn-modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--cream);
+      font-weight: 700;
+    }
+
+    .editor-toolbar {
+      padding: 10px 14px;
+      background: var(--bg-bar);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .editor-nav-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-editor-nav {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      background: var(--card-light);
+      border: 1px solid var(--border-card);
+      color: var(--cream);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .editor-transpose-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--gold-mid);
+      font-weight: 600;
+    }
+
+    .btn-mini-gold {
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: rgba(240, 207, 133, 0.16);
+      border: 1px solid rgba(212, 175, 106, 0.45);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    #editorItemsList {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .editor-item {
+      background: var(--card-light);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .editor-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .editor-item-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .editor-select {
+      width: 100%;
+      padding: 7px 6px;
+      border-radius: 8px;
+      background: var(--bg-dark);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--cream);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .editor-fingering-hint {
+      font-size: 11px;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .modal-footer {
+      padding: 12px 14px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border-card);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-add-item {
+      width: 100%;
+      padding: 9px;
+      border-radius: 11px;
+      background: var(--card-light);
+      border: 1px solid rgba(212, 175, 106, 0.45);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .btn-save-primary {
+      width: 100%;
+      padding: 11px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, var(--gold), var(--gold-mid));
+      color: var(--bg-dark);
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(212, 175, 106, 0.3);
+    }
+
+    .dialog-msg-box {
+      font-size: 13px;
+      line-height: 1.5;
+      color: rgba(245, 239, 228, 0.9);
+      margin: 12px 0 18px;
+      max-height: 45dvh;
+      overflow-y: auto;
+      word-break: break-word;
+      user-select: text;
+    }
+
+    .btn-dialog {
+      width: 100%;
+      padding: 10px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--cream);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .btn-dialog-danger {
+      background: rgba(239, 68, 68, 0.28);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fecaca;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BANNER GLOBAL DE ERROS -->
+  <div id="globalErrorBanner" class="hidden">
+    <div class="error-banner-inner">
+      <div>
+        <strong style="display:block;color:#fecaca;margin-bottom:2px;">⚠️ Erro detectado:</strong>
+        <span id="globalErrorText"></span>
+      </div>
+      <button id="btnCloseGlobalError" type="button" class="error-banner-close">✕</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden">
+    <span style="color:var(--gold);font-size:15px;">✦</span>
+    <span id="toastText"></span>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TELA 1: BIBLIOTECA & IMPORTAÇÃO XML                       -->
+  <!-- ========================================================= -->
+  <div id="homeScreen">
+    <header class="home-header">
+      <div class="home-header-brand">
+        <div class="app-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21 7.5v9c0 .4-.4.7-.8.5l-4.2-2.1c-.6-.3-1.3-.4-2-.4H6.5c-1.4 0-2.5-1.1-2.5-2.5S5.1 9.5 6.5 9.5H14c.7 0 1.4-.1 2-.4l4.2-2.1c.4-.2.8.1.8.5zM8 7h1.5v2H8V7zm2.5 0H12v2h-1.5V7zm2.5 0h1.5v2H13V7zM2 11h1.5v2H2v-2z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="app-title">Trumpet Play Along <span>Pro</span></h1>
+          <p class="app-subtitle">100% OFFLINE • TROMPETE EM Si♭</p>
+        </div>
+      </div>
+      <button id="btnInstallApp" type="button" class="btn-install-app" title="Instalar aplicativo no celular">
+        📲 Instalar App
+      </button>
+    </header>
+
+    <!-- Importação de .XML / .MusicXML (nativo <label>, sem accept, sem display:none) -->
+    <label for="xmlFileInput" class="import-label">
+      <div class="import-card">
+        <div class="import-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </div>
+        <div>
+          <span class="import-badge">✦ 100% Offline</span>
+          <h2 class="import-title">Importar Partitura (.XML / .MusicXML)</h2>
+          <p class="import-desc">Selecione qualquer arquivo .xml ou .musicxml salvo no seu celular.</p>
+        </div>
+      </div>
+    </label>
+    <input id="xmlFileInput" type="file" class="sr-file-input" />
+
+    <!-- Lista de Músicas -->
+    <section class="library-section">
+      <div class="section-head">
+        <h3 class="section-title">MINHAS PARTITURAS &amp; MÚSICAS</h3>
+        <span id="songCountLabel" class="section-count">0 músicas</span>
+      </div>
+      <div id="songList"></div>
+    </section>
+
+    <!-- Barra discreta de Backup (.json) -->
+    <footer class="backup-footer">
+      <button id="btnSaveBackup" type="button" class="btn-backup">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        Salvar Backup
+      </button>
+
+      <label for="backupFileInput" class="btn-backup">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        Restaurar Backup
+      </label>
+      <input id="backupFileInput" type="file" class="sr-file-input" />
+    </footer>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TELA 2: PLAYER "PLAY ALONG"                               -->
+  <!-- ========================================================= -->
+  <div id="playerScreen" class="hidden">
+    <!-- Cabeçalho -->
+    <div class="player-top">
+      <div class="player-top-left">
+        <button id="btnBack" type="button" class="btn-icon" title="Voltar">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+          </svg>
+        </button>
+        <div class="player-title-wrap">
+          <h2 id="playerTitle">Música</h2>
+          <div class="player-subrow">
+            <span id="measureIndicator">Comp. 1 / 1</span>
+            <span id="playerKeyBadge">Já em Si♭</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="player-top-right">
+        <button id="btnEditMeasure" type="button">✏️ Editar</button>
+        <button id="btnRestart" type="button" class="btn-icon" title="Reiniciar">
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+        </button>
+        <button id="btnPlayPause" type="button" title="Play/Pause">
+          <svg id="iconPlay" width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="iconPause" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" class="hidden"><path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Controles & Slider de Compasso -->
+    <div class="player-controls">
+      <div class="controls-row">
+        <div class="controls-group">
+          <button id="btnMetronome" type="button" class="btn-pill-toggle active" title="Metrônomo">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L5 20h14L12 3z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15l4-7"/>
+              <circle cx="12" cy="15" r="1.5" fill="currentColor"/>
+            </svg>
+          </button>
+
+          <button id="btnSound" type="button" class="btn-pill-toggle active" title="Som do Trompete">
+            <svg id="iconSoundOn" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+            </svg>
+            <svg id="iconSoundOff" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="hidden">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+            </svg>
+          </button>
+
+          <button id="btnPlayerTranspose" type="button" title="Transpor +2 semitons (Dó -> Si♭)">+2 st</button>
+        </div>
+
+        <div class="controls-group">
+          <button id="btnBpmDown" type="button" class="btn-bpm">−</button>
+          <div class="bpm-readout">
+            <div id="bpmValue">80</div>
+            <div class="bpm-label">BPM</div>
+          </div>
+          <button id="btnBpmUp" type="button" class="btn-bpm">+</button>
+        </div>
+      </div>
+
+      <div class="scrubber-row">
+        <span class="scrubber-label">COMPASSO</span>
+        <input id="measureScrubber" type="range" min="1" max="1" value="1" class="measure-slider" />
+        <span id="scrubberValue">1</span>
+        <button id="btnJumpFirstNote" type="button" class="hidden">Ir p/ 1ª nota</button>
+      </div>
+    </div>
+
+    <!-- Pauta Musical Rolante -->
+    <div class="staff-container">
+      <canvas id="staffCanvas"></canvas>
+    </div>
+
+    <!-- Blocos Caindo -->
+    <div class="fall-container">
+      <canvas id="fallCanvas"></canvas>
+
+      <div id="currentNoteBadge" class="hidden">E4 • Pistos 1-2</div>
+
+      <div id="countdownOverlay" class="hidden">
+        <div class="countdown-ring">
+          <span id="countdownNumber">3</span>
+        </div>
+        <div id="countdownDots">
+          <span class="cdot on"></span>
+          <span class="cdot"></span>
+          <span class="cdot"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 Pistos Dourados -->
+    <div class="valves-dock">
+      <div class="valves-grid">
+        <div id="valve1" class="valve-wrapper">
+          <div class="valve-cap"></div>
+          <span class="valve-num">1</span>
+        </div>
+        <div id="valve2" class="valve-wrapper">
+          <div class="valve-cap"></div>
+          <span class="valve-num">2</span>
+        </div>
+        <div id="valve3" class="valve-wrapper">
+          <div class="valve-cap"></div>
+          <span class="valve-num">3</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: ERRO / AVISO                                       -->
+  <!-- ========================================================= -->
+  <div id="errorModal" class="modal-backdrop hidden">
+    <div class="modal-card dialog-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <h3 id="errorModalTitle" style="margin:0;font-size:15px;font-weight:800;color:#fca5a5;">Aviso</h3>
+        <button id="btnCloseErrorModal" type="button" class="btn-modal-close">✕</button>
+      </div>
+      <div id="errorModalMessage" class="dialog-msg-box"></div>
+      <button id="btnErrorOk" type="button" class="btn-dialog">Fechar</button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: CONFIRMAR EXCLUSÃO DE PARTITURA                    -->
+  <!-- ========================================================= -->
+  <div id="confirmDeleteModal" class="modal-backdrop hidden">
+    <div class="modal-card dialog-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <h3 style="margin:0;font-size:15px;font-weight:800;color:#fca5a5;">Excluir partitura?</h3>
+        <button id="btnCloseConfirmDelete" type="button" class="btn-modal-close">✕</button>
+      </div>
+      <div id="confirmDeleteMessage" class="dialog-msg-box"></div>
+      <div style="display:flex;gap:8px;">
+        <button id="btnCancelDelete" type="button" class="btn-dialog" style="flex:1;">Cancelar</button>
+        <button id="btnConfirmDelete" type="button" class="btn-dialog btn-dialog-danger" style="flex:1;">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: EDITOR RÁPIDO DE COMPASSO / NOTAS                  -->
+  <!-- ========================================================= -->
+  <div id="measureEditorModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="editorMeasureTitle" class="modal-title">✏️ Editar Compasso 1</h3>
+          <p id="editorBeatsSummary" class="modal-sub">Total: 4 / 4 tempos</p>
+        </div>
+        <button id="btnCloseMeasureEditor" type="button" class="btn-modal-close">✕</button>
+      </div>
+
+      <div class="editor-toolbar">
+        <div class="editor-nav-row">
+          <button id="btnEditorPrevMeasure" type="button" class="btn-editor-nav">&lt; Comp. Anterior</button>
+          <button id="btnEditorNextMeasure" type="button" class="btn-editor-nav">Próx. Comp. &gt;</button>
+        </div>
+        <div class="editor-transpose-row">
+          <span>Transpor compasso inteiro:</span>
+          <div style="display:flex;gap:6px;">
+            <button id="btnEditorTransposeDown" type="button" class="btn-mini-gold">−1 st</button>
+            <button id="btnEditorTransposeUp" type="button" class="btn-mini-gold">+1 st</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="editorItemsList"></div>
+
+      <div class="modal-footer">
+        <button id="btnEditorAddItem" type="button" class="btn-add-item">+ Adicionar Nota</button>
+        <button id="btnEditorSave" type="button" class="btn-save-primary">Salvar Alterações</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT 100% OFFLINE E BLINDADO                        -->
+  <!-- ========================================================= -->
+  <script>
+    /*************************************************************************
+     * 0. PROTEÇÃO GLOBAL & STORAGE SEGURO (FALLBACK EM MEMÓRIA)
+     *************************************************************************/
+    function showGlobalError(msg) {
+      const banner = document.getElementById('globalErrorBanner');
+      const text = document.getElementById('globalErrorText');
+      if (banner && text) {
+        text.textContent = String(msg || 'Erro desconhecido');
+        banner.classList.remove('hidden');
+      }
+    }
+
+    window.onerror = function (message, source, lineno) {
+      showGlobalError(`${message} (linha ${lineno || '?'})`);
+      return false;
+    };
+
+    window.onunhandledrejection = function (event) {
+      const reason = event && event.reason ? (event.reason.message || String(event.reason)) : 'Promessa rejeitada';
+      showGlobalError(reason);
+    };
+
+    const safeStorage = (() => {
+      const mem = {};
+      return {
+        get(key, fallback = '') {
+          try {
+            const val = window.localStorage.getItem(key);
+            if (val !== null) return val;
+          } catch (e) {}
+          return Object.prototype.hasOwnProperty.call(mem, key) ? mem[key] : fallback;
+        },
+        set(key, val) {
+          mem[key] = val === null || val === undefined ? '' : String(val);
+          try {
+            if (val === null || val === undefined) {
+              window.localStorage.removeItem(key);
+            } else {
+              window.localStorage.setItem(key, String(val));
+            }
+            return true;
+          } catch (e) {
+            return false;
+          }
+        }
+      };
+    })();
+
+    function on(id, event, fn) {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener(event, fn);
+      return el;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    /*************************************************************************
+     * 1. DEDILHADO DO TROMPETE EM Si♭ (F#3 até C6)
+     *************************************************************************/
+    const TRUMPET_FINGERING = {
+      54: { name: 'F#3', short: 'F#', valves: [1, 2, 3] },
+      55: { name: 'G3',  short: 'G',  valves: [1, 3] },
+      56: { name: 'Ab3', short: 'Ab', valves: [2, 3] },
+      57: { name: 'A3',  short: 'A',  valves: [1, 2] },
+      58: { name: 'Bb3', short: 'Bb', valves: [1] },
+      59: { name: 'B3',  short: 'B',  valves: [2] },
+
+      60: { name: 'C4',  short: 'C',  valves: [] },
+      61: { name: 'C#4', short: 'C#', valves: [1, 2, 3] },
+      62: { name: 'D4',  short: 'D',  valves: [1, 3] },
+      63: { name: 'Eb4', short: 'Eb', valves: [2, 3] },
+      64: { name: 'E4',  short: 'E',  valves: [1, 2] },
+      65: { name: 'F4',  short: 'F',  valves: [1] },
+      66: { name: 'F#4', short: 'F#', valves: [2] },
+      67: { name: 'G4',  short: 'G',  valves: [] },
+      68: { name: 'Ab4', short: 'Ab', valves: [2, 3] },
+      69: { name: 'A4',  short: 'A',  valves: [1, 2] },
+      70: { name: 'Bb4', short: 'Bb', valves: [1] },
+      71: { name: 'B4',  short: 'B',  valves: [2] },
+
+      72: { name: 'C5',  short: 'C',  valves: [] },
+      73: { name: 'C#5', short: 'C#', valves: [1, 2] },
+      74: { name: 'D5',  short: 'D',  valves: [1] },
+      75: { name: 'Eb5', short: 'Eb', valves: [2] },
+      76: { name: 'E5',  short: 'E',  valves: [] },
+      77: { name: 'F5',  short: 'F',  valves: [1] },
+      78: { name: 'F#5', short: 'F#', valves: [2] },
+      79: { name: 'G5',  short: 'G',  valves: [] },
+      80: { name: 'Ab5', short: 'Ab', valves: [2, 3] },
+      81: { name: 'A5',  short: 'A',  valves: [1, 2] },
+      82: { name: 'Bb5', short: 'Bb', valves: [1] },
+      83: { name: 'B5',  short: 'B',  valves: [2] },
+      84: { name: 'C6',  short: 'C',  valves: [] }
+    };
+
+    const NOTE_NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+    const STEP_SEMITONE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+    function noteNameToMidi(noteStr) {
+      const m = /^([A-Ga-g])([#b]?)(-?\d)$/.exec(String(noteStr || '').trim());
+      if (!m) return 60;
+      const step = m[1].toUpperCase();
+      const acc = m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0;
+      const oct = parseInt(m[3], 10);
+      return (oct + 1) * 12 + STEP_SEMITONE[step] + acc;
+    }
+
+    function midiToNoteName(midi) {
+      const oct = Math.floor(midi / 12) - 1;
+      const pc = ((midi % 12) + 12) % 12;
+      return `${NOTE_NAMES[pc]}${oct}`;
+    }
+
+    function getFingering(midi) {
+      if (TRUMPET_FINGERING[midi]) return TRUMPET_FINGERING[midi];
+      const oct = Math.floor(midi / 12) - 1;
+      const short = NOTE_NAMES[((midi % 12) + 12) % 12];
+      return { name: `${short}${oct}`, short, valves: [] };
+    }
+
+    const MIDI_DIATONIC = [0, 0, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6];
+    const MIDI_ACC      = ['', '#', '', 'b', '', '', '#', '', 'b', '', 'b', ''];
+
+    function getStaffStep(midi) {
+      const oct = Math.floor(midi / 12) - 1;
+      const pc = ((midi % 12) + 12) % 12;
+      const diatonic = oct * 7 + MIDI_DIATONIC[pc];
+      return { step: diatonic - 30, accidental: MIDI_ACC[pc] }; // E4 = 30
+    }
+
+    /*************************************************************************
+     * 2. CONVERSÃO MEASURES <-> TIMELINE
+     *************************************************************************/
+    function rebuildSongTimeline(song) {
+      const bpmBeats = Number(song.beatsPerMeasure) || 4;
+      const notes = [];
+      let cursor = 0;
+
+      (song.measures || []).forEach((mItems) => {
+        let mCursor = cursor;
+        if (!Array.isArray(mItems) || mItems.length === 0) {
+          cursor += bpmBeats;
+          return;
+        }
+        mItems.forEach((item) => {
+          const dur = Math.max(0.125, Number(item.beats) || 1);
+          if (!item.rest && item.note) {
+            notes.push({
+              midi: noteNameToMidi(item.note),
+              startBeat: +mCursor.toFixed(4),
+              durationBeats: dur
+            });
+          }
+          mCursor += dur;
+        });
+        cursor = Math.max(mCursor, cursor + bpmBeats);
+      });
+
+      song.notes = notes;
+      song.totalMeasures = Math.max(1, (song.measures || []).length);
+      song.totalBeats = Math.max(bpmBeats, cursor);
+      song.firstNoteMeasure = notes.length > 0 ? Math.floor(notes[0].startBeat / bpmBeats) + 1 : 1;
+      return song;
+    }
+
+    /*************************************************************************
+     * 3. PERSISTÊNCIA, ORDENAÇÃO ALFABÉTICA & ESTADO GLOBAL
+     *************************************************************************/
+    const STORAGE_KEY = 'trumpet_play_along_songs_v5';
+
+    function sortSongsAlphabetically(list) {
+      return list.sort((a, b) =>
+        String(a.title || '').localeCompare(String(b.title || ''), 'pt-BR', { sensitivity: 'base' })
+      );
+    }
+
+    function loadSongs() {
+      try {
+        const raw = safeStorage.get(STORAGE_KEY, '');
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? sortSongsAlphabetically(arr.map(s => rebuildSongTimeline(s))) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveSongs() {
+      sortSongsAlphabetically(state.songs);
+      safeStorage.set(STORAGE_KEY, JSON.stringify(state.songs));
+    }
+
+    const state = {
+      songs: loadSongs(),
+      pendingDeleteId: null,
+      currentSong: null,
+      transposeSemitones: 0,
+      bpm: 80,
+      metronomeOn: true,
+      soundOn: true,
+      isPlaying: false,
+      currentBeat: 0,
+      lastFrameTime: 0,
+      triggeredNotes: new Set(),
+      lastMetronomeBeat: -999,
+      rafId: null,
+      isScrubbing: false
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      const txt = document.getElementById('toastText');
+      if (!el || !txt) return;
+      txt.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function showErrorModal(title, message) {
+      const modal = document.getElementById('errorModal');
+      const t = document.getElementById('errorModalTitle');
+      const m = document.getElementById('errorModalMessage');
+      if (t) t.textContent = title;
+      if (m) m.textContent = message;
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    /*************************************************************************
+     * 4. LEITOR DE ARQUIVO (FILEREADER UTF-8) & PARSER MUSICXML
+     *************************************************************************/
+    function readFileAsText(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Não foi possível ler o arquivo selecionado.'));
+        reader.readAsText(file, 'UTF-8');
+      });
+    }
+
+    function parseMusicXML(xmlString, fallbackTitle = 'Partitura XML') {
+      // Remove <!DOCTYPE ...> para evitar travamento no navegador móvel
+      const cleaned = String(xmlString || '').replace(/<!DOCTYPE[\s\S]*?>/gi, '');
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(cleaned, 'text/xml');
+
+      if (doc.querySelector('parsererror')) {
+        throw new Error('O arquivo selecionado não é um MusicXML válido.');
+      }
+
+      const titleEl = doc.querySelector('work-title') || doc.querySelector('movement-title');
+      const cleanFallback = fallbackTitle.replace(/\.(musicxml|xml)$/i, '');
+      const title = (titleEl && titleEl.textContent.trim()) ? titleEl.textContent.trim() : cleanFallback;
+
+      // BPM (padrão 80)
+      let bpm = 80;
+      const soundEl = doc.querySelector('sound[tempo]');
+      const perMinEl = doc.querySelector('metronome > per-minute');
+      if (soundEl && Number(soundEl.getAttribute('tempo'))) {
+        bpm = Math.round(Number(soundEl.getAttribute('tempo')));
+      } else if (perMinEl && Number(perMinEl.textContent)) {
+        bpm = Math.round(Number(perMinEl.textContent));
+      }
+      bpm = Math.max(30, Math.min(240, bpm));
+
+      // Fórmula de compasso e transposição
+      let beatsPerMeasure = 4;
+      const beatsEl = doc.querySelector('attributes > time > beats');
+      if (beatsEl && Number(beatsEl.textContent)) {
+        beatsPerMeasure = Math.max(1, parseInt(beatsEl.textContent, 10));
+      }
+
+      const transposeEl = doc.querySelector('transpose > chromatic');
+      const alreadyBb = transposeEl ? parseInt(transposeEl.textContent, 10) === -2 : false;
+
+      const part = doc.querySelector('part');
+      if (!part) {
+        throw new Error('Nenhuma parte musical (<part>) encontrada no arquivo XML.');
+      }
+
+      const measureEls = Array.from(part.querySelectorAll('measure'));
+      let divisions = 1;
+      const measures = [];
+      let pendingTieItem = null;
+      let pendingTieMidi = null;
+
+      measureEls.forEach((mEl) => {
+        const divEl = mEl.querySelector('attributes > divisions');
+        if (divEl && Number(divEl.textContent) > 0) {
+          divisions = Number(divEl.textContent);
+        }
+
+        const allNoteEls = Array.from(mEl.querySelectorAll('note'));
+        const hasVoice1 = allNoteEls.some(n => (n.querySelector('voice')?.textContent || '').trim() === '1');
+        const mItems = [];
+
+        allNoteEls.forEach((nEl) => {
+          // Ignora notas secundárias de acorde e grace notes
+          if (nEl.querySelector('chord') || nEl.querySelector('grace')) return;
+
+          // Se existir voz 1 no compasso, ignora vozes secundárias
+          if (hasVoice1) {
+            const v = (nEl.querySelector('voice')?.textContent || '1').trim();
+            if (v !== '1') return;
+          }
+
+          const durEl = nEl.querySelector('duration');
+          const rawDur = durEl ? Number(durEl.textContent) : divisions;
+          const beats = Math.max(0.125, +(rawDur / divisions).toFixed(4));
+
+          if (nEl.querySelector('rest')) {
+            pendingTieItem = null;
+            pendingTieMidi = null;
+            mItems.push({ rest: true, beats });
+            return;
+          }
+
+          const pitchEl = nEl.querySelector('pitch');
+          if (!pitchEl) return;
+
+          const step = (pitchEl.querySelector('step')?.textContent || 'C').trim().toUpperCase();
+          const alter = parseInt(pitchEl.querySelector('alter')?.textContent || '0', 10) || 0;
+          const octave = parseInt(pitchEl.querySelector('octave')?.textContent || '4', 10);
+          const midi = (octave + 1) * 12 + (STEP_SEMITONE[step] ?? 0) + alter;
+          const noteName = midiToNoteName(midi);
+
+          const ties = Array.from(nEl.querySelectorAll('tie')).map(t => t.getAttribute('type'));
+          const isTieStop = ties.includes('stop');
+          const isTieStart = ties.includes('start');
+
+          if (isTieStop && pendingTieItem && pendingTieMidi === midi) {
+            pendingTieItem.beats = +(pendingTieItem.beats + beats).toFixed(4);
+            if (!isTieStart) {
+              pendingTieItem = null;
+              pendingTieMidi = null;
+            }
+            return;
+          }
+
+          const item = { note: noteName, beats };
+          mItems.push(item);
+
+          if (isTieStart) {
+            pendingTieItem = item;
+            pendingTieMidi = midi;
+          } else {
+            pendingTieItem = null;
+            pendingTieMidi = null;
+          }
+        });
+
+        measures.push(mItems.length > 0 ? mItems : [{ rest: true, beats: beatsPerMeasure }]);
+      });
+
+      if (measures.length === 0) {
+        throw new Error('Nenhum compasso encontrado no arquivo XML.');
+      }
+
+      return rebuildSongTimeline({
+        id: 'xml-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        title,
+        bpm,
+        beatsPerMeasure,
+        alreadyBb,
+        measures
+      });
+    }
+
+    /*************************************************************************
+     * 5. SINTETIZADOR DE TROMPETE EM Si♭ + METRÔNOMO (WEB AUDIO API)
+     *************************************************************************/
+    class TrumpetAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.activeNodes = new Set();
+      }
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          this.ctx = new AC();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      }
+
+      // Trompete em Si♭ soa 2 semitons abaixo da nota escrita
+      playTrumpetNote(writtenMidi, durationSec) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+
+        const soundingMidi = writtenMidi - 2;
+        const freq = 440 * Math.pow(2, (soundingMidi - 69) / 12);
+        const now = ctx.currentTime;
+        const dur = Math.max(0.08, durationSec);
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        osc1.type = 'sawtooth';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 1.002, now);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(Math.min(2600, freq * 3.8), now);
+        filter.frequency.exponentialRampToValueAtTime(Math.min(1800, freq * 2.4), now + dur);
+        filter.Q.value = 1.6;
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.22, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.16, now + Math.min(0.15, dur * 0.5));
+        gain.gain.setValueAtTime(0.16, Math.max(now + 0.04, now + dur - 0.04));
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.03);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        const handle = { osc1, osc2, gain };
+        this.activeNodes.add(handle);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + dur + 0.04);
+        osc2.stop(now + dur + 0.04);
+
+        osc1.onended = () => this.activeNodes.delete(handle);
+      }
+
+      playMetronomeClick(accent = false) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(accent ? 1200 : 820, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(accent ? 0.22 : 0.13, now + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      }
+
+      stopAll() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        this.activeNodes.forEach(h => {
+          try {
+            h.gain.gain.cancelScheduledValues(now);
+            h.gain.gain.setTargetAtTime(0.0001, now, 0.015);
+            h.osc1.stop(now + 0.04);
+            h.osc2.stop(now + 0.04);
+          } catch (e) {}
+        });
+        this.activeNodes.clear();
+      }
+    }
+
+    const audio = new TrumpetAudioEngine();
+
+    /*************************************************************************
+     * 6. RENDERIZAÇÃO DA BIBLIOTECA & EXCLUSÃO COM CONFIRMAÇÃO
+     *************************************************************************/
+    function renderSongList() {
+      const list = document.getElementById('songList');
+      const countLabel = document.getElementById('songCountLabel');
+      if (!list) return;
+
+      sortSongsAlphabetically(state.songs);
+
+      if (countLabel) {
+        countLabel.textContent = `${state.songs.length} ${state.songs.length === 1 ? 'música' : 'músicas'}`;
+      }
+
+      list.innerHTML = '';
+
+      if (state.songs.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state-card">
+            Nenhuma partitura importada ainda. Toque no botão dourado acima para importar seus arquivos .xml.
+          </div>
+        `;
+        return;
+      }
+
+      state.songs.forEach((song) => {
+        const card = document.createElement('div');
+        card.className = 'song-card';
+
+        const notesCount = song.notes ? song.notes.length : 0;
+        card.innerHTML = `
+          <div class="song-card-left">
+            <div class="song-play-dot">
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <div class="song-info">
+              <div class="song-name">${escapeHtml(song.title)}</div>
+              <div class="song-meta">
+                <span>${song.bpm} BPM</span>
+                <span>•</span>
+                <span>${song.totalMeasures} comp.</span>
+                <span>•</span>
+                <span>${notesCount} notas</span>
+                ${song.alreadyBb ? '<span class="tag-bb">Si♭</span>' : ''}
+                <span class="tag-xml">XML</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn-delete-song" title="Excluir partitura" aria-label="Excluir partitura">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+            </svg>
+          </button>
+        `;
+
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.btn-delete-song')) return;
+          openSong(song);
+        });
+
+        const delBtn = card.querySelector('.btn-delete-song');
+        if (delBtn) {
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openDeleteConfirm(song);
+          });
+        }
+
+        list.appendChild(card);
+      });
+    }
+
+    function openDeleteConfirm(song) {
+      state.pendingDeleteId = song.id;
+      const msg = document.getElementById('confirmDeleteMessage');
+      const modal = document.getElementById('confirmDeleteModal');
+      if (msg) msg.textContent = `Deseja excluir "${song.title}" da sua biblioteca?`;
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeDeleteConfirm() {
+      state.pendingDeleteId = null;
+      const modal = document.getElementById('confirmDeleteModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    /*************************************************************************
+     * 7. BACKUP & RESTAURAÇÃO (.JSON)
+     *************************************************************************/
+    function exportBackupJson() {
+      if (state.songs.length === 0) {
+        showToast('Nenhuma partitura para salvar no backup.');
+        return;
+      }
+      try {
+        const payload = JSON.stringify({ version: 5, songs: state.songs }, null, 2);
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'trumpet_play_along_backup.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Backup salvo nos Downloads!');
+      } catch (err) {
+        showErrorModal('Erro ao salvar backup', err ? err.message : 'Não foi possível gerar o arquivo de backup.');
+      }
+    }
+
+    async function importBackupJson(file) {
+      const text = await readFileAsText(file);
+      const parsed = JSON.parse(text);
+      const importedList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.songs) ? parsed.songs : null);
+      if (!importedList) {
+        throw new Error('Arquivo de backup .json inválido.');
+      }
+      const existingIds = new Set(state.songs.map(s => s.id));
+      let added = 0;
+      importedList.forEach(s => {
+        if (!s || !Array.isArray(s.measures)) return;
+        const songObj = rebuildSongTimeline({ ...s });
+        if (!existingIds.has(songObj.id)) {
+          state.songs.push(songObj);
+          existingIds.add(songObj.id);
+          added++;
+        }
+      });
+      saveSongs();
+      renderSongList();
+      showToast(added > 0 ? `${added} partitura(s) restaurada(s)!` : 'Todas as partituras do backup já estavam na lista.');
+    }
+
+    /*************************************************************************
+     * 8. CONTROLE DO PLAYER, COMPASSO E PISTOS
+     *************************************************************************/
+    function updateTransposeUI() {
+      const btn = document.getElementById('btnPlayerTranspose');
+      const badge = document.getElementById('playerKeyBadge');
+      if (btn) btn.classList.toggle('active', state.transposeSemitones !== 0);
+      if (badge && state.currentSong) {
+        if (state.transposeSemitones === 2) {
+          badge.textContent = 'Transp. +2 st';
+        } else {
+          badge.textContent = state.currentSong.alreadyBb ? 'Já em Si♭' : 'Original';
+        }
+      }
+      drawAll();
+    }
+
+    function updateFirstNoteButton() {
+      const btn = document.getElementById('btnJumpFirstNote');
+      if (!btn || !state.currentSong) return;
+      const firstMeasure = state.currentSong.firstNoteMeasure || 1;
+      if (firstMeasure > 1) {
+        btn.textContent = `Ir p/ 1ª nota (c.${firstMeasure})`;
+        btn.dataset.measure = String(firstMeasure);
+        btn.classList.remove('hidden');
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function openSong(song) {
+      state.currentSong = song;
+      state.bpm = song.bpm || 80;
+      state.transposeSemitones = 0;
+
+      document.getElementById('playerTitle').textContent = song.title;
+      document.getElementById('bpmValue').textContent = state.bpm;
+
+      const scrubber = document.getElementById('measureScrubber');
+      scrubber.max = String(song.totalMeasures || 1);
+      scrubber.value = '1';
+      document.getElementById('scrubberValue').textContent = '1';
+
+      updateTransposeUI();
+      updateFirstNoteButton();
+
+      document.getElementById('homeScreen').classList.add('hidden');
+      document.getElementById('playerScreen').classList.remove('hidden');
+
+      resizeCanvases();
+      jumpToMeasure(1, false);
+    }
+
+    function closePlayer() {
+      stopPlayback();
+      document.getElementById('playerScreen').classList.add('hidden');
+      document.getElementById('homeScreen').classList.remove('hidden');
+    }
+
+    function jumpToMeasure(measureNum, autoPlay = false) {
+      if (!state.currentSong) return;
+      stopPlayback();
+      const bpmBeats = state.currentSong.beatsPerMeasure || 4;
+      const clamped = Math.max(1, Math.min(state.currentSong.totalMeasures, measureNum));
+      const targetStartBeat = (clamped - 1) * bpmBeats;
+
+      // Contagem regressiva de 3 tempos antes do compasso escolhido
+      state.currentBeat = targetStartBeat - 3;
+      state.triggeredNotes.clear();
+      state.lastMetronomeBeat = Math.floor(state.currentBeat) - 1;
+
+      updateMeasureDisplay(clamped);
+      drawAll();
+
+      if (autoPlay) startPlayback();
+    }
+
+    function updateMeasureDisplay(measureNum) {
+      if (!state.currentSong) return;
+      const total = state.currentSong.totalMeasures || 1;
+      const m = Math.max(1, Math.min(total, measureNum));
+      document.getElementById('measureIndicator').textContent = `Comp. ${m} / ${total}`;
+      if (!state.isScrubbing) {
+        document.getElementById('measureScrubber').value = String(m);
+        document.getElementById('scrubberValue').textContent = String(m);
+      }
+    }
+
+    function startPlayback() {
+      if (!state.currentSong) return;
+      audio.ensureContext();
+      if (state.currentBeat >= state.currentSong.totalBeats) {
+        jumpToMeasure(1, false);
+      }
+      state.isPlaying = true;
+      state.lastFrameTime = performance.now();
+      document.getElementById('iconPlay').classList.add('hidden');
+      document.getElementById('iconPause').classList.remove('hidden');
+      loopPlayback(state.lastFrameTime);
+    }
+
+    function stopPlayback() {
+      state.isPlaying = false;
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+      audio.stopAll();
+      setActiveValves([]);
+      document.getElementById('countdownOverlay').classList.add('hidden');
+      document.getElementById('iconPlay').classList.remove('hidden');
+      document.getElementById('iconPause').classList.add('hidden');
+    }
+
+    function setActiveValves(valves) {
+      [1, 2, 3].forEach(num => {
+        const el = document.getElementById(`valve${num}`);
+        if (el) el.classList.toggle('active', valves.includes(num));
+      });
+    }
+
+    function loopPlayback(now) {
+      if (!state.isPlaying || !state.currentSong) return;
+
+      const dtSec = Math.min(0.1, (now - state.lastFrameTime) / 1000);
+      state.lastFrameTime = now;
+
+      const beatsPerSec = state.bpm / 60;
+      state.currentBeat += dtSec * beatsPerSec;
+
+      const song = state.currentSong;
+      const bpmBeats = song.beatsPerMeasure || 4;
+
+      // Metrônomo
+      const wholeBeat = Math.floor(state.currentBeat);
+      if (wholeBeat > state.lastMetronomeBeat) {
+        state.lastMetronomeBeat = wholeBeat;
+        if (state.metronomeOn) {
+          const isAccent = ((wholeBeat % bpmBeats) + bpmBeats) % bpmBeats === 0;
+          audio.playMetronomeClick(isAccent);
+        }
+      }
+
+      // Contagem regressiva antes do beat 0
+      const overlay = document.getElementById('countdownOverlay');
+      if (state.currentBeat < 0) {
+        const rem = Math.ceil(-state.currentBeat);
+        overlay.classList.remove('hidden');
+        document.getElementById('countdownNumber').textContent = String(Math.min(3, Math.max(1, rem)));
+        const dots = document.querySelectorAll('#countdownDots .cdot');
+        const stepIdx = 3 - rem;
+        dots.forEach((d, idx) => d.classList.toggle('on', idx <= stepIdx));
+      } else {
+        overlay.classList.add('hidden');
+      }
+
+      // Disparo das notas e pistos ativos
+      let activeNote = null;
+      for (let i = 0; i < song.notes.length; i++) {
+        const n = song.notes[i];
+        if (state.currentBeat >= n.startBeat && state.currentBeat < n.startBeat + n.durationBeats) {
+          activeNote = n;
+          if (!state.triggeredNotes.has(i)) {
+            state.triggeredNotes.add(i);
+            if (state.soundOn) {
+              const writtenMidi = n.midi + state.transposeSemitones;
+              audio.playTrumpetNote(writtenMidi, (n.durationBeats / beatsPerSec) * 0.94);
+            }
+          }
+          break;
+        }
+      }
+
+      const badge = document.getElementById('currentNoteBadge');
+      if (activeNote) {
+        const writtenMidi = activeNote.midi + state.transposeSemitones;
+        const f = getFingering(writtenMidi);
+        setActiveValves(f.valves);
+        badge.classList.remove('hidden');
+        if (f.valves.length === 0) {
+          badge.textContent = `${f.name} • SOLTO (0)`;
+          badge.classList.add('open-note');
+        } else {
+          badge.textContent = `${f.name} • Pistos ${f.valves.join('-')}`;
+          badge.classList.remove('open-note');
+        }
+      } else {
+        setActiveValves([]);
+        badge.classList.add('hidden');
+      }
+
+      if (state.currentBeat >= 0) {
+        const curMeasure = Math.floor(state.currentBeat / bpmBeats) + 1;
+        updateMeasureDisplay(curMeasure);
+      }
+
+      drawAll();
+
+      if (state.currentBeat >= song.totalBeats + 1) {
+        stopPlayback();
+        showToast('Música concluída!');
+        return;
+      }
+
+      state.rafId = requestAnimationFrame(loopPlayback);
+    }
+
+    /*************************************************************************
+     * 9. DESENHO DOS CANVASES (PAUTA MUSICAL + BLOCOS CAINDO)
+     *************************************************************************/
+    const staffCanvas = document.getElementById('staffCanvas');
+    const fallCanvas = document.getElementById('fallCanvas');
+    const staffCtx = staffCanvas.getContext('2d');
+    const fallCtx = fallCanvas.getContext('2d');
+
+    function resizeCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      [staffCanvas, fallCanvas].forEach(cv => {
+        const rect = cv.parentElement.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          cv.width = Math.round(rect.width * dpr);
+          cv.height = Math.round(rect.height * dpr);
+          cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      });
+      drawAll();
+    }
+
+    function drawAll() {
+      drawStaff();
+      drawFallingBlocks();
+    }
+
+    function drawStaff() {
+      const w = staffCanvas.parentElement.clientWidth;
+      const h = staffCanvas.parentElement.clientHeight;
+      if (!w || !h) return;
+
+      const ctx = staffCtx;
+      ctx.clearRect(0, 0, w, h);
+
+      const lineGap = 10;
+      const bottomLineY = h * 0.64; // E4
+      const playheadX = Math.max(76, w * 0.24);
+      const pxPerBeat = 68;
+
+      // 5 linhas da pauta
+      ctx.strokeStyle = 'rgba(240, 207, 133, 0.28)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 5; i++) {
+        const y = bottomLineY - i * lineGap;
+        ctx.beginPath();
+        ctx.moveTo(10, y);
+        ctx.lineTo(w - 10, y);
+        ctx.stroke();
+      }
+
+      // Clave de Sol e fórmula de compasso
+      ctx.fillStyle = '#f0cf85';
+      ctx.font = '52px serif';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText('𝄞', 12, bottomLineY + 6);
+
+      const bpmBeats = state.currentSong ? (state.currentSong.beatsPerMeasure || 4) : 4;
+      ctx.font = 'bold 14px system-ui, sans-serif';
+      ctx.fillText(String(bpmBeats), 48, bottomLineY - 22);
+      ctx.fillText('4', 48, bottomLineY - 5);
+
+      // Linha de execução dourada
+      ctx.strokeStyle = '#f0cf85';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(playheadX, 14);
+      ctx.lineTo(playheadX, h - 14);
+      ctx.stroke();
+
+      if (!state.currentSong) return;
+
+      // Barras de compasso e números
+      const totalMeasures = state.currentSong.totalMeasures || 1;
+      for (let m = 0; m <= totalMeasures; m++) {
+        const beat = m * bpmBeats;
+        const x = playheadX + (beat - state.currentBeat) * pxPerBeat;
+        if (x < 62 || x > w + 20) continue;
+
+        ctx.strokeStyle = 'rgba(240, 207, 133, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, bottomLineY - 4 * lineGap);
+        ctx.lineTo(x, bottomLineY);
+        ctx.stroke();
+
+        if (m < totalMeasures) {
+          ctx.fillStyle = 'rgba(212, 175, 106, 0.78)';
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.fillText(String(m + 1), x + 4, bottomLineY - 4 * lineGap - 5);
+        }
+      }
+
+      // Notas na pauta
+      state.currentSong.notes.forEach(n => {
+        const x = playheadX + (n.startBeat - state.currentBeat) * pxPerBeat;
+        if (x < 62 || x > w + 30) return;
+
+        const writtenMidi = n.midi + state.transposeSemitones;
+        const { step, accidental } = getStaffStep(writtenMidi);
+        const y = bottomLineY - step * (lineGap / 2);
+        const isCurrent = state.currentBeat >= n.startBeat && state.currentBeat < n.startBeat + n.durationBeats;
+
+        // Linhas suplementares
+        ctx.strokeStyle = 'rgba(240, 207, 133, 0.55)';
+        ctx.lineWidth = 1;
+        for (let s = -2; s >= step; s -= 2) {
+          const ly = bottomLineY - s * (lineGap / 2);
+          ctx.beginPath(); ctx.moveTo(x - 10, ly); ctx.lineTo(x + 10, ly); ctx.stroke();
+        }
+        for (let s = 10; s <= step; s += 2) {
+          const ly = bottomLineY - s * (lineGap / 2);
+          ctx.beginPath(); ctx.moveTo(x - 10, ly); ctx.lineTo(x + 10, ly); ctx.stroke();
+        }
+
+        // Acidente (# ou b)
+        if (accidental) {
+          ctx.fillStyle = isCurrent ? '#fae496' : '#f0cf85';
+          ctx.font = 'bold 13px system-ui, sans-serif';
+          ctx.fillText(accidental, x - 16, y + 4);
+        }
+
+        // Cabeça da nota
+        ctx.fillStyle = isCurrent ? '#fae496' : '#f5efe4';
+        ctx.strokeStyle = isCurrent ? '#fae496' : '#f5efe4';
+        ctx.beginPath();
+        ctx.ellipse(x, y, 6.2, 4.6, -0.35, 0, Math.PI * 2);
+        if (n.durationBeats >= 2) {
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        } else {
+          ctx.fill();
+        }
+
+        // Haste (exceto semibreve)
+        if (n.durationBeats < 4) {
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          if (step >= 4) {
+            ctx.moveTo(x - 5.5, y);
+            ctx.lineTo(x - 5.5, y + 26);
+          } else {
+            ctx.moveTo(x + 5.5, y);
+            ctx.lineTo(x + 5.5, y - 26);
+          }
+          ctx.stroke();
+        }
+
+        // Nome da nota abaixo da pauta
+        const f = getFingering(writtenMidi);
+        ctx.fillStyle = isCurrent ? '#fae496' : 'rgba(245, 239, 228, 0.72)';
+        ctx.font = isCurrent ? 'bold 11px system-ui, sans-serif' : '10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(f.short, x, h - 8);
+        ctx.textAlign = 'left';
+      });
+    }
+
+    function drawFallingBlocks() {
+      const w = fallCanvas.parentElement.clientWidth;
+      const h = fallCanvas.parentElement.clientHeight;
+      if (!w || !h) return;
+
+      const ctx = fallCtx;
+      ctx.clearRect(0, 0, w, h);
+
+      const maxGridW = Math.min(w, 420);
+      const startX = (w - maxGridW) / 2;
+      const colW = maxGridW / 3;
+      const hitY = h - 14;
+      const pxPerBeat = Math.max(58, h / 4.2);
+
+      // Guias das 3 colunas
+      ctx.strokeStyle = 'rgba(240, 207, 133, 0.1)';
+      ctx.lineWidth = 1;
+      for (let c = 0; c <= 3; c++) {
+        const x = startX + c * colW;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+
+      // Linha de execução na base
+      ctx.strokeStyle = 'rgba(240, 207, 133, 0.65)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(startX + 8, hitY);
+      ctx.lineTo(startX + maxGridW - 8, hitY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (!state.currentSong) return;
+
+      state.currentSong.notes.forEach(n => {
+        const beatsUntilStart = n.startBeat - state.currentBeat;
+        const beatsUntilEnd = (n.startBeat + n.durationBeats) - state.currentBeat;
+
+        if (beatsUntilEnd < -0.5 || beatsUntilStart > 6) return;
+
+        const yBottom = hitY - beatsUntilStart * pxPerBeat;
+        const blockH = Math.max(22, n.durationBeats * pxPerBeat - 4);
+        const yTop = yBottom - blockH;
+
+        const writtenMidi = n.midi + state.transposeSemitones;
+        const f = getFingering(writtenMidi);
+        const isCurrent = beatsUntilStart <= 0 && beatsUntilEnd > 0;
+
+        if (f.valves.length === 0) {
+          // Nota SOLTA (0)
+          const bx = startX + 12;
+          const bw = maxGridW - 24;
+          ctx.fillStyle = isCurrent ? 'rgba(240, 207, 133, 0.35)' : 'rgba(240, 207, 133, 0.14)';
+          ctx.strokeStyle = isCurrent ? '#fae496' : 'rgba(240, 207, 133, 0.45)';
+          ctx.lineWidth = isCurrent ? 2 : 1;
+          roundRect(ctx, bx, yTop, bw, blockH, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = isCurrent ? '#fff3c4' : '#f0cf85';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${f.short} • SOLTO (0)`, startX + maxGridW / 2, yBottom - 7);
+          ctx.textAlign = 'left';
+        } else {
+          // Blocos nas colunas dos pistos (1, 2, 3)
+          f.valves.forEach(v => {
+            const colIdx = v - 1;
+            const bx = startX + colIdx * colW + 10;
+            const bw = colW - 20;
+
+            const grad = ctx.createLinearGradient(0, yTop, 0, yBottom);
+            if (isCurrent) {
+              grad.addColorStop(0, '#fae496');
+              grad.addColorStop(1, '#d4af6a');
+            } else {
+              grad.addColorStop(0, 'rgba(212, 175, 106, 0.42)');
+              grad.addColorStop(1, 'rgba(122, 96, 48, 0.72)');
+            }
+
+            ctx.fillStyle = grad;
+            ctx.strokeStyle = isCurrent ? '#fff3c4' : 'rgba(240, 207, 133, 0.6)';
+            ctx.lineWidth = isCurrent ? 2 : 1;
+            roundRect(ctx, bx, yTop, bw, blockH, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = isCurrent ? '#12100d' : '#f5efe4';
+            ctx.font = 'bold 12px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(f.short, bx + bw / 2, yBottom - 7);
+            ctx.textAlign = 'left';
+          });
+        }
+      });
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    /*************************************************************************
+     * 10. IMPORTAÇÃO DE ARQUIVO .XML / .MUSICXML (100% OFFLINE)
+     *************************************************************************/
+    async function processXmlFile(file) {
+      const name = (file.name || '').toLowerCase();
+      const type = (file.type || '').toLowerCase();
+      const isXmlExt = name.endsWith('.xml') || name.endsWith('.musicxml') || type.includes('xml');
+      const text = await readFileAsText(file);
+      const looksLikeXml = /<\?xml|<score-partwise|<score-timewise/i.test(text.slice(0, 800));
+
+      if (!isXmlExt && !looksLikeXml) {
+        showErrorModal(
+          'Formato não suportado',
+          `O arquivo "${file.name}" não parece ser uma partitura MusicXML (.xml ou .musicxml). Selecione um arquivo .xml válido.`
+        );
+        return;
+      }
+
+      const song = parseMusicXML(text, file.name);
+      state.songs.push(song);
+      saveSongs();
+      renderSongList();
+      showToast(`"${song.title}" importada com sucesso!`);
+      openSong(song);
+    }
+
+    /*************************************************************************
+     * 11. EDITOR RÁPIDO DE COMPASSO / NOTAS (✏️ EDITAR)
+     *************************************************************************/
+    const DURATION_OPTIONS = [
+      { label: '4 tempos', value: 4 },
+      { label: '3 tempos', value: 3 },
+      { label: '2 tempos', value: 2 },
+      { label: '1.5 tempos', value: 1.5 },
+      { label: '1 tempo', value: 1 },
+      { label: '0.75 tempo', value: 0.75 },
+      { label: '0.5 tempo', value: 0.5 },
+      { label: '0.25 tempo', value: 0.25 }
+    ];
+
+    const editorState = {
+      measureIndex: 0,
+      draftItems: []
+    };
+
+    function openMeasureEditor() {
+      if (!state.currentSong) return;
+      stopPlayback();
+      const curM = parseInt(document.getElementById('measureScrubber').value, 10) || 1;
+      loadMeasureIntoEditor(curM - 1);
+      document.getElementById('measureEditorModal').classList.remove('hidden');
+    }
+
+    function loadMeasureIntoEditor(idx) {
+      const song = state.currentSong;
+      const clamped = Math.max(0, Math.min(song.measures.length - 1, idx));
+      editorState.measureIndex = clamped;
+      editorState.draftItems = (song.measures[clamped] || []).map(item => ({ ...item }));
+      renderMeasureEditor();
+    }
+
+    function renderMeasureEditor() {
+      const song = state.currentSong;
+      const bpmBeats = song.beatsPerMeasure || 4;
+      const totalBeats = editorState.draftItems.reduce((acc, it) => acc + (Number(it.beats) || 0), 0);
+
+      document.getElementById('editorMeasureTitle').textContent = `✏️ Editar Compasso ${editorState.measureIndex + 1} / ${song.measures.length}`;
+      document.getElementById('editorBeatsSummary').textContent = `Total: ${+totalBeats.toFixed(2)} / ${bpmBeats} tempos`;
+
+      const list = document.getElementById('editorItemsList');
+      list.innerHTML = '';
+
+      editorState.draftItems.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'editor-item';
+
+        const isRest = !!item.rest;
+        const midi = isRest ? 69 : noteNameToMidi(item.note || 'A4');
+        const pitchClass = NOTE_NAMES[((midi % 12) + 12) % 12];
+        const octave = Math.max(3, Math.min(6, Math.floor(midi / 12) - 1));
+        const fing = getFingering(midi);
+        const fingText = isRest ? 'Pausa' : (fing.valves.length ? `Pist. ${fing.valves.join('-')}` : 'Solto 0');
+
+        card.innerHTML = `
+          <div class="editor-item-top">
+            <span class="editor-fingering-hint">#${idx + 1} • ${fingText}</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-mini-gold btn-toggle-type">${isRest ? 'Virar Nota' : 'Virar Pausa'}</button>
+              <button type="button" class="btn-delete-song btn-remove-item" style="width:24px;height:24px;font-size:12px;">✕</button>
+            </div>
+          </div>
+          <div class="editor-item-grid">
+            <select class="editor-select sel-pitch" ${isRest ? 'disabled' : ''}>
+              ${NOTE_NAMES.map(n => `<option value="${n}" ${n === pitchClass ? 'selected' : ''}>${n}</option>`).join('')}
+            </select>
+            <select class="editor-select sel-oct" ${isRest ? 'disabled' : ''}>
+              ${[3, 4, 5, 6].map(o => `<option value="${o}" ${o === octave ? 'selected' : ''}>Oit. ${o}</option>`).join('')}
+            </select>
+            <select class="editor-select sel-dur">
+              ${DURATION_OPTIONS.map(d => `<option value="${d.value}" ${Math.abs(d.value - item.beats) < 0.02 ? 'selected' : ''}>${d.label}</option>`).join('')}
+            </select>
+          </div>
+        `;
+
+        card.querySelector('.btn-toggle-type').addEventListener('click', () => {
+          if (item.rest) {
+            delete item.rest;
+            item.note = item.note || 'A4';
+          } else {
+            item.rest = true;
+            delete item.note;
+          }
+          renderMeasureEditor();
+        });
+
+        card.querySelector('.btn-remove-item').addEventListener('click', () => {
+          editorState.draftItems.splice(idx, 1);
+          renderMeasureEditor();
+        });
+
+        const selPitch = card.querySelector('.sel-pitch');
+        const selOct = card.querySelector('.sel-oct');
+        const updatePitch = () => {
+          item.note = `${selPitch.value}${selOct.value}`;
+          renderMeasureEditor();
+        };
+        selPitch.addEventListener('change', updatePitch);
+        selOct.addEventListener('change', updatePitch);
+
+        card.querySelector('.sel-dur').addEventListener('change', (e) => {
+          item.beats = Number(e.target.value) || 1;
+          renderMeasureEditor();
+        });
+
+        list.appendChild(card);
+      });
+    }
+
+    function commitDraftToSong() {
+      const song = state.currentSong;
+      const bpmBeats = song.beatsPerMeasure || 4;
+      song.measures[editorState.measureIndex] = editorState.draftItems.length > 0
+        ? editorState.draftItems.map(it => ({ ...it }))
+        : [{ rest: true, beats: bpmBeats }];
+      rebuildSongTimeline(song);
+      saveSongs();
+    }
+
+    /*************************************************************************
+     * 12. INICIALIZAÇÃO & EVENTOS
+     *************************************************************************/
+    function initApp() {
+      on('btnCloseGlobalError', 'click', () => document.getElementById('globalErrorBanner').classList.add('hidden'));
+
+      // Importar arquivo .XML / .MusicXML
+      on('xmlFileInput', 'change', async (e) => {
+        const input = e.target;
+        const file = input.files && input.files[0];
+        if (!file) return;
+        try {
+          await processXmlFile(file);
+        } catch (err) {
+          showErrorModal('Erro ao importar XML', err ? err.message : 'Erro desconhecido ao ler o arquivo.');
+        } finally {
+          input.value = '';
+        }
+      });
+
+      // Backup e Restauração (.JSON)
+      on('btnSaveBackup', 'click', exportBackupJson);
+      on('backupFileInput', 'change', async (e) => {
+        const input = e.target;
+        const file = input.files && input.files[0];
+        if (!file) return;
+        try {
+          await importBackupJson(file);
+        } catch (err) {
+          showErrorModal('Erro ao restaurar backup', err ? err.message : 'Arquivo de backup inválido.');
+        } finally {
+          input.value = '';
+        }
+      });
+
+      // Modal de Erro
+      on('btnCloseErrorModal', 'click', () => document.getElementById('errorModal').classList.add('hidden'));
+      on('btnErrorOk', 'click', () => document.getElementById('errorModal').classList.add('hidden'));
+
+      // Modal de Confirmação de Exclusão
+      on('btnCloseConfirmDelete', 'click', closeDeleteConfirm);
+      on('btnCancelDelete', 'click', closeDeleteConfirm);
+      on('btnConfirmDelete', 'click', () => {
+        if (!state.pendingDeleteId) return closeDeleteConfirm();
+        const target = state.songs.find(s => s.id === state.pendingDeleteId);
+        state.songs = state.songs.filter(s => s.id !== state.pendingDeleteId);
+        saveSongs();
+        renderSongList();
+        closeDeleteConfirm();
+        if (target) showToast(`"${target.title}" removida da biblioteca.`);
+      });
+
+      // Controles do Player
+      on('btnBack', 'click', closePlayer);
+      on('btnRestart', 'click', () => jumpToMeasure(1, true));
+      on('btnPlayPause', 'click', () => state.isPlaying ? stopPlayback() : startPlayback());
+
+      on('btnMetronome', 'click', () => {
+        state.metronomeOn = !state.metronomeOn;
+        document.getElementById('btnMetronome').classList.toggle('active', state.metronomeOn);
+      });
+
+      on('btnSound', 'click', () => {
+        state.soundOn = !state.soundOn;
+        document.getElementById('btnSound').classList.toggle('active', state.soundOn);
+        document.getElementById('iconSoundOn').classList.toggle('hidden', !state.soundOn);
+        document.getElementById('iconSoundOff').classList.toggle('hidden', state.soundOn);
+        if (!state.soundOn) audio.stopAll();
+      });
+
+      on('btnPlayerTranspose', 'click', () => {
+        state.transposeSemitones = state.transposeSemitones === 0 ? 2 : 0;
+        updateTransposeUI();
+        showToast(state.transposeSemitones === 2 ? 'Transposição +2 st ativada' : 'Tom original da partitura');
+      });
+
+      // Ajuste de BPM estritamente de 1 em 1 tempo (30 a 240 BPM)
+      on('btnBpmDown', 'click', () => {
+        state.bpm = Math.max(30, state.bpm - 1);
+        document.getElementById('bpmValue').textContent = state.bpm;
+      });
+      on('btnBpmUp', 'click', () => {
+        state.bpm = Math.min(240, state.bpm + 1);
+        document.getElementById('bpmValue').textContent = state.bpm;
+      });
+
+      // Slider de Compasso
+      on('measureScrubber', 'input', (e) => {
+        state.isScrubbing = true;
+        document.getElementById('scrubberValue').textContent = e.target.value;
+      });
+      on('measureScrubber', 'change', (e) => {
+        state.isScrubbing = false;
+        const m = parseInt(e.target.value, 10) || 1;
+        jumpToMeasure(m, false);
+      });
+
+      on('btnJumpFirstNote', 'click', (e) => {
+        const m = parseInt(e.currentTarget.dataset.measure, 10) || 1;
+        jumpToMeasure(m, true);
+      });
+
+      // Editor Rápido de Compasso
+      on('btnEditMeasure', 'click', openMeasureEditor);
+      on('btnCloseMeasureEditor', 'click', () => document.getElementById('measureEditorModal').classList.add('hidden'));
+
+      on('btnEditorPrevMeasure', 'click', () => {
+        commitDraftToSong();
+        loadMeasureIntoEditor(editorState.measureIndex - 1);
+      });
+      on('btnEditorNextMeasure', 'click', () => {
+        commitDraftToSong();
+        loadMeasureIntoEditor(editorState.measureIndex + 1);
+      });
+
+      on('btnEditorTransposeDown', 'click', () => {
+        editorState.draftItems.forEach(it => {
+          if (!it.rest && it.note) it.note = midiToNoteName(noteNameToMidi(it.note) - 1);
+        });
+        renderMeasureEditor();
+      });
+      on('btnEditorTransposeUp', 'click', () => {
+        editorState.draftItems.forEach(it => {
+          if (!it.rest && it.note) it.note = midiToNoteName(noteNameToMidi(it.note) + 1);
+        });
+        renderMeasureEditor();
+      });
+
+      on('btnEditorAddItem', 'click', () => {
+        editorState.draftItems.push({ note: 'A4', beats: 1 });
+        renderMeasureEditor();
+      });
+
+      on('btnEditorSave', 'click', () => {
+        commitDraftToSong();
+        document.getElementById('measureEditorModal').classList.add('hidden');
+        updateFirstNoteButton();
+        renderSongList();
+        jumpToMeasure(editorState.measureIndex + 1, false);
+        showToast(`Compasso ${editorState.measureIndex + 1} salvo!`);
+      });
+
+      // Toque manual nos 3 pistos
+      [1, 2, 3].forEach(num => {
+        const el = document.getElementById(`valve${num}`);
+        if (!el) return;
+        const press = (e) => { e.preventDefault(); el.classList.add('active'); };
+        const rel = () => el.classList.remove('active');
+        el.addEventListener('touchstart', press, { passive: false });
+        el.addEventListener('touchend', rel);
+        el.addEventListener('mousedown', press);
+        el.addEventListener('mouseup', rel);
+        el.addEventListener('mouseleave', rel);
+      });
+
+      window.addEventListener('resize', resizeCanvases);
+      renderSongList();
+      setupPWA();
+    }
+
+    /*************************************************************************
+     * 13. SUPORTE PWA (SERVICE WORKER & INSTALAÇÃO NO ANDROID)
+     *************************************************************************/
+    let deferredInstallPrompt = null;
+
+    function setupPWA() {
+      const installBtn = document.getElementById('btnInstallApp');
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (installBtn) installBtn.classList.add('visible');
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          try {
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === 'accepted') {
+              showToast('Instalando Trumpet Play Along Pro...');
+            }
+          } catch (err) {}
+          deferredInstallPrompt = null;
+          installBtn.classList.remove('visible');
+        });
+      }
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        if (installBtn) installBtn.classList.remove('visible');
+        showToast('Aplicativo instalado com sucesso!');
+      });
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
